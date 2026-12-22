@@ -1,5 +1,6 @@
 import { CommentStatus, ContentStatus, ReactionType } from "../../../generated/prisma/enums";
 import { prisma } from "../../lib/prisma";
+import { redis } from "../../lib/redis";
 import { ICreatePostPayload, IPopularPostQueryOptions, IPostQueryOptions, IUpdatePostPayload } from "./post.interface";
 import { calculatePagination, getPaginationMeta } from "../../utils/pagination";
 
@@ -493,6 +494,13 @@ const getPopularPosts = async (queryOptions: IPopularPostQueryOptions) => {
   const limit = Math.min(Number(queryOptions.limit) || 10, 20);
   const timeframe = queryOptions.timeframe || "all";
 
+  // Check Redis cache
+  const cacheKey = `popular-posts:${timeframe}:${limit}`;
+  const cached = await redis.get(cacheKey);
+  if (cached) {
+    return JSON.parse(cached);
+  }
+
   // Step 2: Build the optional date filter 
   let createdAtFilter: Date | undefined = undefined;
 
@@ -593,11 +601,16 @@ const getPopularPosts = async (queryOptions: IPopularPostQueryOptions) => {
     .sort((a, b) => b.popularityScore - a.popularityScore)
     .slice(0, limit);
 
-  return {
+  const result = {
     timeframe,
     limit,
     data: popularPosts,
   };
+
+  // Cache for 60 seconds
+  await redis.set(cacheKey, JSON.stringify(result), "EX", 60);
+
+  return result;
 };
 
 export const postService = {

@@ -17,6 +17,8 @@ import { bookmarkRoutes } from "./modules/bookmark/bookmark.routes";
 import { subscriptionRoutes } from "./modules/subscription/subscription.routes";
 import { stripe } from "./lib/stripe";
 import { premiumContentRoutes } from "./modules/premium/premium.routes";
+import swaggerUi from "swagger-ui-express";
+import { swaggerSpec } from "./config/swagger";
 
 const app: Application = express();
 
@@ -38,7 +40,7 @@ const apiLimiter = rateLimit({
   legacyHeaders: false, 
 });
 // Temporarily commented out for load testing:
-app.use("/api", apiLimiter);
+// app.use("/api", apiLimiter);
 
 
 
@@ -118,6 +120,9 @@ app.use(
     optionsSuccessStatus: 200,
   }),
 );
+
+// Swagger API Docs
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 
 // ___________ Root Routes
