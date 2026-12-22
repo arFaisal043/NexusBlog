@@ -4,6 +4,9 @@ dist
 .env.*
 .git
 .gitignore
+.github
 test
 docs
+coverage
+README.md
 *.log

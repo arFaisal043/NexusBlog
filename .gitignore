@@ -1,5 +1,14 @@
 node_modules
 dist
 .env
+.env.*
+!.env.example
 /generated/prisma
 frontend-guide
+coverage
+*.log
+.DS_Store
+
+coverage
+*.log
+.DS_Store
