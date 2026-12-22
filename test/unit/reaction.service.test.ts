@@ -88,20 +88,20 @@ describe("reactionService", () => {
         id: "r-1",
         type: ReactionType.LIKE,
       } as any);
-      const updated = { id: "r-1", type: ReactionType.LOVE };
+      const updated = { id: "r-1", type: ReactionType.DISLIKE };
       vi.mocked(prisma.reaction.update).mockResolvedValue(updated as any);
 
       // Act
       const result = await reactionService.toggleReaction(
         "post-1",
         "user-1",
-        ReactionType.LOVE,
+        ReactionType.DISLIKE,
       );
 
       // Assert
       expect(prisma.reaction.update).toHaveBeenCalledWith({
         where: { id: "r-1" },
-        data: { type: ReactionType.LOVE },
+        data: { type: ReactionType.DISLIKE },
       });
       expect(result).toEqual({
         message: "Reaction updated",
