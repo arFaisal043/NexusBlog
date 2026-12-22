@@ -1,26 +1,72 @@
-# NexusBlog — Scalable Blogging & Subscription Backend
+<!-- 1. Repository Banner -->
+<div align="center">
+  <img src="./docs/banner.jpg" alt="NexusBlog Banner" width="100%" />
+  <h1>🚀 NexusBlog</h1>
+  <p><strong>A scalable, production-ready blogging &amp; subscription backend built with TypeScript, Express, Prisma, PostgreSQL, Redis, and Stripe.</strong></p>
 
-A production-ready, modular REST API built with **TypeScript**, **Express.js**, **Prisma ORM**, **PostgreSQL**, and **Stripe**, featuring role-based access control (RBAC), JWT authentication with refresh tokens, premium content gating, and comprehensive automated testing (**84 passing tests**).
+  <p>
+    <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/Express.js-5.x-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express.js" />
+    <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
+    <img src="https://img.shields.io/badge/Redis-7-DC382D?style=for-the-badge&logo=redis&logoColor=white" alt="Redis" />
+    <img src="https://img.shields.io/badge/Prisma-7.x-2D3748?style=for-the-badge&logo=prisma&logoColor=white" alt="Prisma" />
+    <img src="https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" />
+    <img src="https://img.shields.io/badge/Vitest-84%20Passing-6E9F18?style=for-the-badge&logo=vitest&logoColor=white" alt="Vitest" />
+  </p>
+</div>
 
 ---
 
-## Tech Stack
+<!-- 3. Live Demo / API Base URL -->
+## 🌐 Live Demo / API Base URL
+
+* **API Base URL (Local):** `http://localhost:5000`
+* **Swagger API Docs (Local):** `http://localhost:5000/api-docs`
+
+---
+
+<!-- 4. Table of Contents -->
+## 📑 Table of Contents
+
+- [Tech Stack](#-tech-stack)
+- [System Architecture Diagram](#-system-architecture-diagram)
+- [Database Schema (ERD)](#-database-schema-erd)
+- [Key Engineering Features](#-key-engineering-features)
+- [Folder Structure](#-folder-structure)
+- [Installation & Local Setup](#-installation--local-setup)
+- [Docker Setup](#-docker-setup)
+- [Environment Variables (.env.example)](#-environment-variables-envexample)
+- [API Endpoints & Documentation](#-api-endpoints--documentation)
+- [Request & Response Examples](#-request--response-examples)
+- [Running Tests](#-running-tests)
+- [Deployment](#-deployment)
+- [Roadmap / Future Improvements](#-roadmap--future-improvements)
+- [License](#-license)
+
+---
+
+<!-- 5. Tech Stack -->
+## 🛠 Tech Stack
 
 | Layer | Technology |
 | :--- | :--- |
 | **Runtime & Language** | Node.js, TypeScript |
 | **Web Framework** | Express.js |
 | **Database & ORM** | PostgreSQL, Prisma ORM |
+| **Caching** | Redis (`ioredis`) |
 | **Authentication** | JWT (Access + Refresh Tokens), `bcryptjs`, `cookie-parser` |
 | **Payments** | Stripe Checkout & Webhooks |
+| **API Documentation** | Swagger / OpenAPI 3.0 (`swagger-jsdoc`, `swagger-ui-express`) |
 | **Validation & Security** | Zod, Helmet, CORS, `express-rate-limit` |
 | **Testing** | Vitest, Supertest |
+| **Containerization** | Docker (Multi-stage), Docker Compose |
 
 ---
 
-## System Design & Architecture
+<!-- 6. System Architecture Diagram -->
+## 🏗 System Architecture Diagram
 
-NexusBlog follows a **modular, layered architecture** (`Routes → Middleware → Controller → Service → Prisma/External SDKs`) with centralized error handling and strict request validation.
+NexusBlog follows a **modular, layered architecture** (`Routes → Middleware → Controller → Service → Prisma/Redis/Stripe`) with centralized error handling and strict request validation.
 
 ```mermaid
 flowchart LR
@@ -30,63 +76,222 @@ flowchart LR
     Auth --> Validate["Zod Request Validation"]
     Validate --> Controller["Module Controller"]
     Controller --> Service["Module Service"]
+    Service --> Redis["Redis Cache (ioredis)"]
     Service --> Prisma["Prisma ORM (PostgreSQL)"]
     Service --> Stripe["Stripe API & Webhooks"]
     Controller -.-> ErrorHandler["Global Error Handler"]
 ```
 
-### Core Modules (`src/modules/`)
-* **`auth`**: JWT login, refresh token rotation, and account status enforcement.
-* **`user`**: Registration, profile management, and admin user deletion.
-* **`post`**: CRUD, search, tag filtering, sorting (`popular`, `latest`), and pagination.
-* **`comment`**: Nested post comments, author/admin permissions, and admin moderation.
-* **`bookmark` & `reaction`**: Toggleable user bookmarks and typed reactions (`LIKE`, `LOVE`, etc.).
-* **`subscription` & `premium`**: Stripe Checkout session creation, webhook signature verification, subscription lifecycle sync, and premium content gating.
-
 ---
 
-## Database Schema (ERD)
+<!-- 7. Database Schema (ERD) -->
+## 🗄 Database Schema (ERD)
 
 ![NexusBlog Entity Relationship Diagram](./docs/erd.webp)
 
 ---
 
-## Testing & Quality Assurance
+<!-- 8. Key Engineering Features -->
+## ⚡ Key Engineering Features
 
-The project includes **84 automated tests** (**48 unit tests** + **36 integration tests**) using **Vitest** and **Supertest**.
+* **Authentication & RBAC:** JWT access/refresh token rotation with role-based access control (`USER`, `AUTHOR`, `ADMIN`).
+* **Stripe Subscription & Premium Gating:** Checkout session creation, webhook signature verification (`checkout.session.completed`, `customer.subscription.updated/deleted`), and premium content middleware.
+* **Redis Caching (~60x Faster Popular Posts):** `GET /api/posts/popular` is cached in Redis (`popular-posts:${timeframe}:${limit}`, 60s TTL).
 
-For full setup instructions, environment configuration (`TEST_DATABASE_URL`), and test conventions, see the **[Testing Guide](./test/README.md)**.
+### Redis Performance Benchmark (`autocannon -c 50 -d 10`)
 
-### Unit Tests (`npm run test:unit`)
-* **8/8 test files passed (48/48 tests)** — isolated service-layer tests following the Arrange–Act–Assert (AAA) pattern with mocked external dependencies.
+| Metric | Without Redis (PostgreSQL) | With Redis (Cached) | Improvement |
+| :--- | :--- | :--- | :--- |
+| **Avg Req/Sec** | `49.9 req/s` | `3,009.1 req/s` | **~60.3x higher** |
+| **Total Requests (10s)** | `549` | `30k` | **~54.6x more** |
+| **Avg Latency** | `977.45 ms` | `16.15 ms` | **98.3% faster** |
+| **p99 Latency** | `1,640 ms` | `34 ms` | **97.9% faster** |
 
-![Unit Test Results](./docs/unit-tests.png)
-
-### Integration Tests (`npm run test:integration`)
-* **8/8 test files passed (36/36 tests)** — end-to-end Express + PostgreSQL API tests covering valid flows, Zod validation errors, authentication/RBAC, and error handling.
-
-![Integration Test Results](./docs/integration-tests.png)
+| Without Redis (PostgreSQL) | With Redis (Cached) |
+| :---: | :---: |
+| ![Without Redis](./docs/benchmark-without-redis.png) | ![With Redis](./docs/benchmark-with-redis.png) |
 
 ---
 
-## Getting Started
+<!-- 9. Folder Structure -->
+## 📁 Folder Structure
 
-1. **Install dependencies:**
+```text
+NexusBlog/
+├── docs/                       # ERD, benchmark, and test result screenshots
+├── prisma/                     # Prisma schema & migrations
+├── src/
+│   ├── config/                 # Environment & Swagger configuration
+│   ├── lib/                    # Prisma, Redis, and Stripe clients
+│   ├── middleware/             # Auth, RBAC, Zod validation, rate limiter, error handler
+│   ├── modules/                # Feature modules (auth, user, post, comment, bookmark, reaction, subscription, premium)
+│   ├── utils/                  # JWT, pagination, customError, catchAsync, response helpers
+│   ├── app.ts                  # Express app setup
+│   └── server.ts               # Server entry point
+├── test/
+│   ├── README.md               # Detailed testing documentation
+│   ├── unit/                   # 8 unit test suites (48 tests)
+│   └── integration/            # 8 integration test suites (36 tests)
+├── Dockerfile
+├── docker-compose.yml
+└── package.json
+```
+
+---
+
+<!-- 10. Installation & Local Setup -->
+## 💻 Installation & Local Setup
+
+1. **Clone the repository:**
+   ```bash
+   git clone <your-repo-url>
+   cd NexusBlog
+   ```
+2. **Install dependencies:**
    ```bash
    npm install
    ```
-2. **Configure environment variables:**
-   Set `DATABASE_URL`, `JWT_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and `TEST_DATABASE_URL` in `.env`.
-3. **Run database migrations:**
+3. **Configure environment variables:**
+   Copy `.env.example` to `.env` and fill in your values.
+4. **Run Prisma migrations:**
    ```bash
    npx prisma migrate dev
    ```
-4. **Start the development server:**
+5. **Start the development server:**
    ```bash
    npm run dev
    ```
-5. **Run tests:**
-   ```bash
-   npm run test:unit
-   npm run test:integration
-   ```
+
+---
+
+<!-- 11. Docker Setup -->
+## 🐳 Docker Setup
+
+Run the entire stack (**App + PostgreSQL + Redis**) with a single command:
+
+```bash
+docker compose up -d --build
+```
+
+* Uses a **multi-stage `Dockerfile`** (`node:20-alpine`, non-root `USER node`).
+* Automatically runs `npx prisma migrate deploy` on startup.
+* Persists PostgreSQL (`pgdata`) and Redis (`redisdata`) volumes with healthchecks.
+
+---
+
+<!-- 12. Environment Variables (.env.example) -->
+## 🔐 Environment Variables (`.env.example`)
+
+```env
+PORT=5000
+DATABASE_URL="postgresql://postgres:password@localhost:5432/nexusblog?schema=public"
+TEST_DATABASE_URL="postgresql://postgres:password@localhost:5432/nexusblog_test?schema=public"
+REDIS_URL="redis://localhost:6379"
+
+JWT_SECRET="your_jwt_secret"
+JWT_EXPIRES_IN="1d"
+JWT_REFRESH_SECRET="your_refresh_secret"
+JWT_REFRESH_EXPIRES_IN="7d"
+
+BCRYPT_SALT_ROUNDS=10
+APP_URL="http://localhost:3000"
+
+STRIPE_SECRET_KEY="sk_test_..."
+STRIPE_WEBHOOK_SECRET="whsec_..."
+STRIPE_PRODUCT_PRICE_ID="price_..."
+```
+
+---
+
+<!-- 13. API Endpoints & Documentation -->
+## 📚 API Endpoints & Documentation
+
+Interactive **Swagger (OpenAPI 3.0)** documentation is available at `http://localhost:5000/api-docs`.
+
+| Module | Base Path | Key Endpoints |
+| :--- | :--- | :--- |
+| **Auth** | `/api/auth` | `POST /login`, `POST /refresh-token` |
+| **Users** | `/api/users` | `POST /register`, `GET /me`, `PUT /my-profile`, `DELETE /:id` |
+| **Posts** | `/api/posts` | `POST /`, `GET /`, `GET /popular`, `GET /:postId`, `PATCH /:postId`, `DELETE /:postId` |
+| **Comments** | `/api/comments` | `POST /`, `GET /author/:authorId`, `PATCH /:commentId`, `DELETE /:commentId` |
+| **Bookmarks** | `/api/bookmarks` | `POST /posts/:postId`, `GET /` |
+| **Reactions** | `/api/reactions` | `POST /posts/:postId` |
+| **Subscription** | `/api/subscription` | `POST /create-checkout-session`, `GET /subscription-status`, `POST /cancel`, `POST /webhook` |
+| **Premium** | `/api/premium` | `GET /` |
+
+---
+
+<!-- 14. Request & Response Examples -->
+## 📬 Request & Response Examples
+
+### Login (`POST /api/auth/login`)
+**Request:**
+```json
+{
+  "email": "user@example.com",
+  "password": "Password123!"
+}
+```
+**Response (`200 OK`):**
+```json
+{
+  "success": true,
+  "message": "User logged in successfully!",
+  "data": {
+    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+  }
+}
+```
+
+### Popular Posts (`GET /api/posts/popular`)
+**Response (`200 OK`):**
+```json
+{
+  "success": true,
+  "message": "Popular posts retrieved successfully!",
+  "data": {
+    "timeframe": "all",
+    "limit": 10,
+    "data": []
+  }
+}
+```
+
+---
+
+<!-- 15. Running Tests -->
+## 🧪 Running Tests
+
+The project includes **84 automated tests** (**48 unit tests** + **36 integration tests**). See [test/README.md](./test/README.md) for full details.
+
+```bash
+npm run test:unit          # Run all 48 unit tests
+npm run test:integration   # Run all 36 integration tests
+```
+
+| Unit Tests (8/8 Files, 48/48 Passed) | Integration Tests (8/8 Files, 36/36 Passed) |
+| :---: | :---: |
+| ![Unit Tests](./docs/unit-tests.png) | ![Integration Tests](./docs/integration-tests.png) |
+
+---
+
+<!-- 16. Deployment -->
+## 🚀 Deployment
+
+*Coming soon.*
+
+---
+
+<!-- 17. Roadmap / Future Improvements -->
+## 🗺 Roadmap / Future Improvements
+
+* [ ] Add CI/CD pipeline (GitHub Actions) for automated lint, unit, and integration tests
+* [ ] Add cache invalidation on post/reaction/comment mutations
+* [ ] Deploy to production cloud environment
+
+---
+
+<!-- 18. License -->
+## 📄 License
+
+This project is licensed under the **ISC License**.
