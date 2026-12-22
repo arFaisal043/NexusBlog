@@ -32,6 +32,7 @@
 - [System Architecture Diagram](#-system-architecture-diagram)
 - [Database Schema (ERD)](#-database-schema-erd)
 - [Key Engineering Features](#-key-engineering-features)
+  - [Case Study: Scaling Popular Posts with Redis](#-case-study-scaling-get-apipostspopular-with-redis)
 - [Folder Structure](#-folder-structure)
 - [Installation & Local Setup](#-installation--local-setup)
 - [Docker Setup](#-docker-setup)
@@ -97,6 +98,11 @@ flowchart LR
 * **Authentication & RBAC:** JWT access/refresh token rotation with role-based access control (`USER`, `AUTHOR`, `ADMIN`).
 * **Stripe Subscription & Premium Gating:** Checkout session creation, webhook signature verification (`checkout.session.completed`, `customer.subscription.updated/deleted`), and premium content middleware.
 * **Redis Caching (~60x Faster Popular Posts):** `GET /api/posts/popular` is cached in Redis (`popular-posts:${timeframe}:${limit}`, 60s TTL).
+
+### 📖 Case Study: Scaling `GET /api/posts/popular` with Redis
+* **The Problem:** `GET /api/posts/popular` is a high-traffic read endpoint that ranks posts using a weighted **Popularity Score** (`views × 1.0 + comments × 2.0 + likes × 3.0`, prioritizing intentional engagement). Computing these aggregations and sorting on every request took **~977 ms** on average (`49.9 req/s`).
+* **The Solution:** Instead of caching blindly, I targeted this read-heavy, computation-heavy endpoint where a 60-second eventual consistency window is acceptable, caching results in **Redis (`ioredis`)** by `popular-posts:${timeframe}:${limit}` (`EX 60`).
+* **The Result:** Throughput jumped **~60.3x** (`49.9` → `3,009.1 req/s`) and average latency dropped by **98.3%** (`977.45 ms` → `16.15 ms`).
 
 ### Redis Performance Benchmark (`autocannon -c 50 -d 10`)
 
