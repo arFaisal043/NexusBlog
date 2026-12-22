@@ -29,21 +29,13 @@ The API is engineered for security and scalability — featuring JWT-based authe
 ## ✅ NexusBlog System Design
 ![System Design](NexusBlog_System_Design.png)
 
-## 🏅 Badges
-
-![GitHub repo size](https://img.shields.io/github/repo-size/arFaisal043/prisma-blog-app?style=flat-square)
-![GitHub last commit](https://img.shields.io/github/last-commit/arFaisal043/prisma-blog-app?style=flat-square)
-![GitHub issues](https://img.shields.io/github/issues/arFaisal043/prisma-blog-app?style=flat-square)
-![GitHub pull requests](https://img.shields.io/github/issues-pr/arFaisal043/prisma-blog-app?style=flat-square)
-[![Node.js CI](https://img.shields.io/badge/build-passing-brightgreen?style=flat-square)]()
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com)
 
 ---
 
 ## 📋 Table of Contents
 
 - [Description](#-description)
-- [Badges](#-badges)
+- [System Design](#-nexusblog-system-design)
 - [Features](#-features)
 - [Demo / Screenshots](#-demo--screenshots)
 - [Tech Stack](#-tech-stack)

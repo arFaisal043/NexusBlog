@@ -38,7 +38,7 @@ const apiLimiter = rateLimit({
   legacyHeaders: false, 
 });
 // Temporarily commented out for load testing:
-// app.use("/api", apiLimiter);
+app.use("/api", apiLimiter);
 
 
 

@@ -13,7 +13,7 @@ const startServer = async () => {
           console.log(`Server is running on http://localhost:${PORT}`);
         });
     } catch (error) {
-        console.log("Failed to start server", error);
+        console.error("Failed to start server", error);
         await prisma.$disconnect();
         process.exit(1)
     }
