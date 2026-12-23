@@ -10,6 +10,10 @@ const options: swaggerJsdoc.Options = {
     },
     servers: [
       {
+        url: "https://nexusblog-5irt.onrender.com",
+        description: "Production server (Render)",
+      },
+      {
         url: "http://localhost:5000",
         description: "Development server",
       },

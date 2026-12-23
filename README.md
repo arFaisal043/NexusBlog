@@ -2,15 +2,18 @@
 <div align="center">
   <img src="./docs/banner.jpg" alt="NexusBlog Banner" width="100%" />
   <h1>🚀 NexusBlog</h1>
-  <p><strong>A scalable, production-ready blogging &amp; subscription backend built with TypeScript, Express, Prisma, PostgreSQL, Redis, and Stripe.</strong></p>
+  <p><strong>A scalable, production-ready blogging &amp; subscription backend built with TypeScript, Express, Prisma, Supabase (PostgreSQL), Redis, and Stripe.</strong></p>
 
   <p>
+    <a href="https://github.com/arFaisal043/NexusBlog/actions/workflows/ci.yml">
+      <img src="https://img.shields.io/github/actions/workflow/status/arFaisal043/NexusBlog/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI" alt="CI Status" />
+    </a>
     <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
     <img src="https://img.shields.io/badge/Express.js-5.x-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express.js" />
-    <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
+    <img src="https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase" />
     <img src="https://img.shields.io/badge/Redis-7-DC382D?style=for-the-badge&logo=redis&logoColor=white" alt="Redis" />
     <img src="https://img.shields.io/badge/Prisma-7.x-2D3748?style=for-the-badge&logo=prisma&logoColor=white" alt="Prisma" />
-    <img src="https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" />
+    <img src="https://img.shields.io/badge/Docker-Render-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" />
     <img src="https://img.shields.io/badge/Vitest-84%20Passing-6E9F18?style=for-the-badge&logo=vitest&logoColor=white" alt="Vitest" />
   </p>
 </div>
@@ -20,8 +23,9 @@
 <!-- 3. Live Demo / API Base URL -->
 ## 🌐 Live Demo / API Base URL
 
-* **API Base URL (Local):** `http://localhost:5000`
-* **Swagger API Docs (Local):** `http://localhost:5000/api-docs`
+* **Production API (Render):** [https://nexusblog-5irt.onrender.com](https://nexusblog-5irt.onrender.com)
+* **Live Swagger API Docs:** [https://nexusblog-5irt.onrender.com/api-docs](https://nexusblog-5irt.onrender.com/api-docs)
+* **Local API Base URL:** `http://localhost:5000` (`http://localhost:5000/api-docs`)
 
 ---
 
@@ -38,9 +42,9 @@
 - [Docker Setup](#-docker-setup)
 - [Environment Variables (.env.example)](#-environment-variables-envexample)
 - [API Endpoints & Documentation](#-api-endpoints--documentation)
-- [Request & Response Examples](#-request--response-examples)
+- [Request & Response Examples](#-request-and-response-examples)
 - [Running Tests](#-running-tests)
-- [Deployment](#-deployment)
+- [CI/CD & Deployment](#-cicd--deployment)
 - [Roadmap / Future Improvements](#-roadmap--future-improvements)
 - [License](#-license)
 
@@ -53,32 +57,33 @@
 | :--- | :--- |
 | **Runtime & Language** | Node.js, TypeScript |
 | **Web Framework** | Express.js |
-| **Database & ORM** | PostgreSQL, Prisma ORM |
-| **Caching** | Redis (`ioredis`) |
+| **Database & ORM** | Supabase (PostgreSQL), Prisma ORM (`@prisma/adapter-pg`) |
+| **Caching** | Redis (`ioredis` / Render Key Value) |
 | **Authentication** | JWT (Access + Refresh Tokens), `bcryptjs`, `cookie-parser` |
 | **Payments** | Stripe Checkout & Webhooks |
-| **API Documentation** | Swagger / OpenAPI 3.0 (`swagger-jsdoc`, `swagger-ui-express`) |
+| **API Documentation** | Swagger / OpenAPI 3.0 (`swagger-jsdoc`, `swagger-ui-express`), Markdown Spec |
 | **Validation & Security** | Zod, Helmet, CORS, `express-rate-limit` |
 | **Testing** | Vitest, Supertest |
-| **Containerization** | Docker (Multi-stage), Docker Compose |
+| **CI/CD & Containerization** | GitHub Actions, Docker (Multi-stage), Docker Compose, Render |
 
 ---
 
 <!-- 6. System Architecture Diagram -->
 ## 🏗 System Architecture Diagram
 
-NexusBlog follows a **modular, layered architecture** (`Routes → Middleware → Controller → Service → Prisma/Redis/Stripe`) with centralized error handling and strict request validation.
+NexusBlog follows a **modular, layered architecture** (`Routes → Middleware → Controller → Service → Prisma/Redis/Stripe`) deployed via **GitHub Actions CI** and **Docker on Render**, backed by **Supabase (PostgreSQL)** and **Render Key Value (Redis)**.
 
 ```mermaid
 flowchart LR
-    Client["Client / Frontend"] --> Security["Helmet, CORS, Rate Limiter"]
+    Client["Client / Swagger UI"] --> Render["Render Web Service (Docker)"]
+    Render --> Security["Helmet, CORS, Rate Limiter"]
     Security --> Router["Express Router (/api/*)"]
     Router --> Auth["Auth & RBAC Middleware"]
     Auth --> Validate["Zod Request Validation"]
     Validate --> Controller["Module Controller"]
     Controller --> Service["Module Service"]
-    Service --> Redis["Redis Cache (ioredis)"]
-    Service --> Prisma["Prisma ORM (PostgreSQL)"]
+    Service --> Redis["Redis Cache (Render Key Value)"]
+    Service --> Prisma["Prisma ORM (Supabase PostgreSQL)"]
     Service --> Stripe["Stripe API & Webhooks"]
     Controller -.-> ErrorHandler["Global Error Handler"]
 ```
@@ -124,8 +129,10 @@ flowchart LR
 
 ```text
 NexusBlog/
+├── .github/workflows/ci.yml    # GitHub Actions CI pipeline
 ├── docs/                       # ERD, benchmark, and test result screenshots
-├── prisma/                     # Prisma schema & migrations
+├── API_DOCUMENTATION.md        # Full API input/output specification & tester accounts
+├── prisma/                     # Prisma schema, migrations & seed.ts
 ├── src/
 │   ├── config/                 # Environment & Swagger configuration
 │   ├── lib/                    # Prisma, Redis, and Stripe clients
@@ -150,7 +157,7 @@ NexusBlog/
 
 1. **Clone the repository:**
    ```bash
-   git clone <your-repo-url>
+   git clone https://github.com/arFaisal043/NexusBlog.git
    cd NexusBlog
    ```
 2. **Install dependencies:**
@@ -159,9 +166,10 @@ NexusBlog/
    ```
 3. **Configure environment variables:**
    Copy `.env.example` to `.env` and fill in your values.
-4. **Run Prisma migrations:**
+4. **Run Prisma migrations & seed tester accounts:**
    ```bash
    npx prisma migrate dev
+   npm run seed
    ```
 5. **Start the development server:**
    ```bash
@@ -173,7 +181,7 @@ NexusBlog/
 <!-- 11. Docker Setup -->
 ## 🐳 Docker Setup
 
-Run the entire stack (**App + PostgreSQL + Redis**) with a single command:
+Run the entire stack (**App + PostgreSQL + Redis**) locally with a single command:
 
 ```bash
 docker compose up -d --build
@@ -194,9 +202,9 @@ DATABASE_URL="postgresql://postgres:password@localhost:5432/nexusblog?schema=pub
 TEST_DATABASE_URL="postgresql://postgres:password@localhost:5432/nexusblog_test?schema=public"
 REDIS_URL="redis://localhost:6379"
 
-JWT_SECRET="your_jwt_secret"
+JWT_SECRET_KEY="your_jwt_secret"
 JWT_EXPIRES_IN="1d"
-JWT_REFRESH_SECRET="your_refresh_secret"
+JWT_REFRESH_SECRET_KEY="your_refresh_secret"
 JWT_REFRESH_EXPIRES_IN="7d"
 
 BCRYPT_SALT_ROUNDS=10
@@ -204,7 +212,7 @@ APP_URL="http://localhost:3000"
 
 STRIPE_SECRET_KEY="sk_test_..."
 STRIPE_WEBHOOK_SECRET="whsec_..."
-STRIPE_PRODUCT_PRICE_ID="price_..."
+STRIPE_PRODUCTS_PRICE_ID="price_..."
 ```
 
 ---
@@ -212,7 +220,14 @@ STRIPE_PRODUCT_PRICE_ID="price_..."
 <!-- 13. API Endpoints & Documentation -->
 ## 📚 API Endpoints & Documentation
 
-Interactive **Swagger (OpenAPI 3.0)** documentation is available at `http://localhost:5000/api-docs`.
+* **Live Swagger (OpenAPI 3.0):** [https://nexusblog-5irt.onrender.com/api-docs](https://nexusblog-5irt.onrender.com/api-docs)
+* **Full Input/Output Spec:** [API_DOCUMENTATION.md](./API_DOCUMENTATION.md)
+
+### Default Tester Accounts (`npm run seed`)
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **ADMIN** | `admin@nexusblog.com` | `Admin@1234` |
+| **USER** | `user@nexusblog.com` | `User@1234` |
 
 | Module | Base Path | Key Endpoints |
 | :--- | :--- | :--- |
@@ -228,23 +243,24 @@ Interactive **Swagger (OpenAPI 3.0)** documentation is available at `http://loca
 ---
 
 <!-- 14. Request & Response Examples -->
-## 📬 Request & Response Examples
+## 📬 Request and Response Examples
 
 ### Login (`POST /api/auth/login`)
 **Request:**
 ```json
 {
-  "email": "user@example.com",
-  "password": "Password123!"
+  "email": "user@nexusblog.com",
+  "password": "User@1234"
 }
 ```
 **Response (`200 OK`):**
 ```json
 {
   "success": true,
-  "message": "User logged in successfully!",
+  "message": "User Login Successfully!",
   "data": {
-    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
   }
 }
 ```
@@ -282,18 +298,23 @@ npm run test:integration   # Run all 36 integration tests
 ---
 
 <!-- 16. Deployment -->
-## 🚀 Deployment
+## 🚀 CI/CD & Deployment
 
-*Coming soon.*
+* **Continuous Integration (GitHub Actions):** [.github/workflows/ci.yml](./.github/workflows/ci.yml) automatically runs `npm ci`, `npx prisma generate`, `npm run test:unit`, and `npm run build` on every push/PR to `main`.
+* **Continuous Deployment (Render + Supabase + Redis):**
+  * **Compute:** Deployed as a Docker Web Service on **Render** (`https://nexusblog-5irt.onrender.com`) using [Dockerfile](./Dockerfile).
+  * **Database:** Hosted on **Supabase (PostgreSQL)** via Session Pooler.
+  * **Cache:** Hosted on **Render Key Value (Redis)**.
 
 ---
 
 <!-- 17. Roadmap / Future Improvements -->
 ## 🗺 Roadmap / Future Improvements
 
-* [ ] Add CI/CD pipeline (GitHub Actions) for automated lint, unit, and integration tests
+* [x] Add CI/CD pipeline (GitHub Actions + Render Auto-Deploy)
+* [x] Deploy to production cloud environment (Render + Supabase + Redis)
 * [ ] Add cache invalidation on post/reaction/comment mutations
-* [ ] Deploy to production cloud environment
+* [ ] Run integration tests in GitHub Actions with a PostgreSQL service container
 
 ---
 
