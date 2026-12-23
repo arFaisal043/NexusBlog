@@ -1,8 +1,9 @@
 <!-- 1. Repository Banner -->
+![NexusBlog Banner](docs/NexusBlog_Banner.jpeg)
+
 <div align="center">
-  <img src="./docs/banner.jpg" alt="NexusBlog Banner" width="100%" />
   <h1>🚀 NexusBlog</h1>
-  <p><strong>A scalable, production-ready blogging &amp; subscription backend built with TypeScript, Express, Prisma, Supabase (PostgreSQL), Redis, and Stripe.</strong></p>
+  <p><strong>A production-ready blogging &amp; subscription backend built with TypeScript, Express, Prisma, Supabase (PostgreSQL), Redis, and Stripe — featuring automated CI/CD (GitHub Actions &amp; Render), Docker, Swagger API docs, and 84 passing automated tests.</strong></p>
 
   <p>
     <a href="https://github.com/arFaisal043/NexusBlog/actions/workflows/ci.yml">
@@ -17,6 +18,12 @@
     <img src="https://img.shields.io/badge/Vitest-84%20Passing-6E9F18?style=for-the-badge&logo=vitest&logoColor=white" alt="Vitest" />
   </p>
 </div>
+
+> **Engineering Highlights:**
+> * **CI/CD Pipeline:** Automated GitHub Actions CI (`test:unit` + TypeScript build) with Continuous Deployment to **Render** via multi-stage **Docker**.
+> * **Automated Testing:** **84 passing tests** (**48 unit** + **36 integration**) using **Vitest** and **Supertest**.
+> * **Performance:** **~60.3x faster** popular posts endpoint (`977 ms → 16 ms`) using **Redis** caching, verified with **Autocannon**.
+> * **Production Stack:** **Supabase (PostgreSQL)**, **Render Key Value (Redis)**, **Stripe Webhooks**, **JWT + RBAC**, and **Swagger UI**.
 
 ---
 
@@ -34,6 +41,7 @@
 
 - [Tech Stack](#-tech-stack)
 - [System Architecture Diagram](#-system-architecture-diagram)
+- [Use Case Diagram](#-use-case-diagram)
 - [Database Schema (ERD)](#-database-schema-erd)
 - [Key Engineering Features](#-key-engineering-features)
   - [Case Study: Scaling Popular Posts with Redis](#-case-study-scaling-get-apipostspopular-with-redis)
@@ -90,10 +98,17 @@ flowchart LR
 
 ---
 
+<!-- 7. Use Case Diagram -->
+## 🧩 Use Case Diagram
+
+![NexusBlog Use Case Diagram](docs/use-case-diagram.jpg)
+
+---
+
 <!-- 7. Database Schema (ERD) -->
 ## 🗄 Database Schema (ERD)
 
-![NexusBlog Entity Relationship Diagram](./docs/erd.webp)
+![NexusBlog Entity Relationship Diagram](docs/NexusBlog_ERD.webp)
 
 ---
 
@@ -311,14 +326,9 @@ npm run test:integration   # Run all 36 integration tests
 <!-- 17. Roadmap / Future Improvements -->
 ## 🗺 Roadmap / Future Improvements
 
-* [x] Add CI/CD pipeline (GitHub Actions + Render Auto-Deploy)
-* [x] Deploy to production cloud environment (Render + Supabase + Redis)
 * [ ] Add cache invalidation on post/reaction/comment mutations
 * [ ] Run integration tests in GitHub Actions with a PostgreSQL service container
+* [ ] Add email notifications & password reset flow
+* [ ] Add API request/response logging & monitoring (e.g., Sentry / Pino)
 
 ---
-
-<!-- 18. License -->
-## 📄 License
-
-This project is licensed under the **ISC License**.
