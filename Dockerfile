@@ -14,7 +14,6 @@ RUN npm run build
 FROM node:22-alpine AS runner
 
 WORKDIR /app
-ENV NODE_ENV=production
 
 COPY package*.json ./
 RUN npm ci --omit=dev
@@ -27,6 +26,7 @@ COPY --from=builder /app/prisma.config.ts ./prisma.config.ts
 
 RUN npm install --no-save prisma@7.8.0 tsx
 
+ENV NODE_ENV=production
 USER node
 
 EXPOSE 5000
