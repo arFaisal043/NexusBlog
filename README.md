@@ -32,6 +32,7 @@
 
 * **Production API (Render):** [https://nexusblog-5irt.onrender.com](https://nexusblog-5irt.onrender.com)
 * **Live Swagger API Docs:** [https://nexusblog-5irt.onrender.com/api-docs](https://nexusblog-5irt.onrender.com/api-docs)
+* **Project Walkthrough Video (YouTube):** [Watch 1-Minute Overview](https://youtube.com/shorts/8MAaJ3uN25g)
 * **Local API Base URL:** `http://localhost:5000` (`http://localhost:5000/api-docs`)
 
 ---
